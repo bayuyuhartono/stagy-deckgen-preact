@@ -1,6 +1,6 @@
 import logo from '../assets/logo.png';
-import { ADDONS, CONTACT, QUOTA, TIERS, TRAVEL_PER_DAY } from '../config/pricing';
-import { num, rp } from '../lib/format';
+import { ADDONS, CONTACT, NEXT_DAY_RATE, QUOTA, TIERS, TRAVEL_PER_DAY, type TierKey } from '../config/pricing';
+import { num, priceLabel, rp } from '../lib/format';
 import { useDeck } from './context';
 import { Card, Foot } from './parts';
 
@@ -19,17 +19,21 @@ export function Usulan() {
           <tr><td>Skala besar, multi-hari, multi-lokasi, atau integrasi khusus</td><td><b>Custom</b> · penawaran disesuaikan</td></tr>
         </tbody>
       </table>
-      <p class="note">Paket Basic sampai Enterprise sudah termasuk 200 tamu, undangan WhatsApp, perangkat check-in, dan tim on-site.</p>
+      <p class="note">Paket Basic sampai Enterprise sudah termasuk {QUOTA} tamu, undangan WhatsApp, perangkat check-in, dan tim on-site.</p>
       <Foot id="usulan" />
     </section>
   );
 }
 
+const PLAN_FEATURES: Record<TierKey, string[]> = {
+  basic: ['Sistem registrasi, QR & dashboard', `Undangan WhatsApp ${QUOTA} tamu`, '2 QR scanner + tim on-site', 'Sertifikat PDF & laporan Excel'],
+  pro: ['Semua fitur Basic', 'ID card + lanyard tiap tamu', '3 alat tap kartu', 'Door prize di layar besar'],
+  ent: ['Semua fitur Professional', 'Reader gate otomatis, tamu lewat tanpa berhenti', 'ID card gate + lanyard + hardcase'],
+};
+
 const PLANS = [
-  { name: 'Basic', price: 'Rp4 juta', tag: '200 tamu · scan QR', items: ['Sistem registrasi, QR & dashboard', 'Undangan WhatsApp 200 tamu', '2 QR scanner + tim on-site', 'Sertifikat PDF & laporan Excel'] },
-  { name: 'Professional', price: 'Rp8,5 juta', tag: '200 tamu · tap ID card', pop: true, items: ['Semua fitur Basic', 'ID card + lanyard tiap tamu', '3 alat tap kartu', 'Door prize di layar besar'] },
-  { name: 'Enterprise', price: 'Rp12 juta', tag: '200 tamu · gate otomatis', items: ['Semua fitur Professional', 'Reader gate otomatis, tamu lewat tanpa berhenti', 'ID card gate + lanyard + hardcase'] },
-  { name: 'Custom', price: 'Konsultasi', tag: 'Event besar / kebutuhan khusus', items: ['Tamu & titik check-in sesuai kebutuhan', 'Multi-hari atau multi-lokasi', 'Integrasi & fitur khusus'] },
+  ...TIERS.map(t => ({ name: t.name, price: priceLabel(t.price), tag: `${QUOTA} tamu · ${t.how}`, pop: t.key === 'pro', items: PLAN_FEATURES[t.key] })),
+  { name: 'Custom', price: 'Konsultasi', tag: 'Event besar / kebutuhan khusus', pop: false, items: ['Tamu & titik check-in sesuai kebutuhan', 'Multi-hari atau multi-lokasi', 'Integrasi & fitur khusus'] },
 ];
 
 export function Paket() {
@@ -48,7 +52,7 @@ export function Paket() {
           </div>
         ))}
       </div>
-      <p class="note">Harga mulai dari, per event, belum termasuk PPN (bila berlaku). Rangka gate &amp; layar disediakan klien/venue. Tamu tambahan: Basic Rp2.500, Professional Rp17.500, Enterprise Rp27.500 per tamu.</p>
+      <p class="note">Harga mulai dari, per event, belum termasuk PPN (bila berlaku). Rangka gate &amp; layar disediakan klien/venue. Tamu tambahan: {extraRates()} per tamu.</p>
       <Foot id="paket" />
     </section>
   );
@@ -90,7 +94,7 @@ export function Estimasi() {
   if (c.extraN) notes.push(`Tamu tambahan: ${extraRates()} per tamu.`);
   else if (n === QUOTA) notes.push(`${QUOTA} tamu sudah pas dengan kuota tiap paket, jadi tidak ada biaya tamu tambahan.`);
   else notes.push(`Setiap paket sudah termasuk ${QUOTA} tamu, jadi tidak ada biaya tamu tambahan.`);
-  if (c.days > 1) notes.push(`Acara ${c.days} hari: hari berikutnya 25% dari harga paket per hari. Jumlah tamu dihitung dari tamu unik selama acara.`);
+  if (c.days > 1) notes.push(`Acara ${c.days} hari: hari berikutnya ${num(NEXT_DAY_RATE * 100)}% dari harga paket per hari. Jumlah tamu dihitung dari tamu unik selama acara.`);
   if (c.travel && c.flat) {
     notes.push(c.days > 1
       ? `Perjalanan tim ke ${c.city} untuk 2 orang selama ${c.days} hari acara (transport pulang-pergi, penginapan, transport lokal): ${rp(c.flat)} + ${c.days - 1} × ${rp(TRAVEL_PER_DAY)}.`
@@ -182,7 +186,7 @@ export function Ketentuan() {
     'Pembatalan: lebih dari 14 hari sebelum acara 25%, 7–14 hari 50%, kurang dari 7 hari 80% dari nilai kontrak.',
     'Rangka gate & layar (TV/LED) dari klien/venue. Stagy menyediakan sistem, tampilan, dan reader gate.',
   ];
-  if (c.days > 1) rules.push('Acara lebih dari 1 hari: hari berikutnya 25% dari harga paket per hari. Jumlah tamu dihitung dari tamu unik selama acara.');
+  if (c.days > 1) rules.push(`Acara lebih dari 1 hari: hari berikutnya ${num(NEXT_DAY_RATE * 100)}% dari harga paket per hari. Jumlah tamu dihitung dari tamu unik selama acara.`);
   rules.push('Penawaran berlaku 30 hari sejak tanggal proposal.');
   const [left, right] = splitBalanced(rules);
   const compact = rules.length > 8 || c.out;

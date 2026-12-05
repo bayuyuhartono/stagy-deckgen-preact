@@ -42,4 +42,27 @@ describe('calc', () => {
     expect(c.travel).toBe(3_200_000);
     expect(calc(st({ kota: 'lain', kotaFlat: '' })).out).toBe(false);
   });
+
+  it.each(['1e3', '1.5', '-1', '0', 'abc', '9007199254740992'])('menolak jumlah tamu tidak valid: %s', tamu => {
+    const c = calc(st({ tamu }));
+    expect(c.errors.length).toBeGreaterThan(0);
+    expect(c.known).toBe(false);
+  });
+
+  it.each(['', '0', '-2', '2.5', '1e2'])('menolak lama acara tidak valid: %s', hari => {
+    expect(calc(st({ hari })).errors.length).toBeGreaterThan(0);
+  });
+
+  it.each(['-1', '1000.5', '1e6', 'abc'])('menolak flat manual tidak valid: %s', kotaFlat => {
+    expect(calc(st({ kota: 'lain', kotaFlat })).errors.length).toBeGreaterThan(0);
+  });
+
+  it('menerima rupiah bulat tanpa kelipatan tertentu, termasuk nol', () => {
+    expect(calc(st({ kota: 'lain', kotaFlat: '1234567' })).travel).toBe(1_234_567);
+    expect(calc(st({ kota: 'lain', kotaFlat: '0' })).errors).toEqual([]);
+  });
+
+  it('menolak estimasi yang melampaui ketelitian integer', () => {
+    expect(calc(st({ tamu: String(Number.MAX_SAFE_INTEGER) })).errors.length).toBeGreaterThan(0);
+  });
 });

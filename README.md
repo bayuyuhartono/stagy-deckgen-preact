@@ -7,7 +7,7 @@ Preact + TypeScript + Vite. Bundle awal ±17 KB gzip; html2canvas + jsPDF baru d
 ## Jalankan
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:5173
 npm test           # tes hitungan harga (vitest)
 npm run build      # hasil statis di dist/, bisa dibuka dari subfolder mana pun (base './')
@@ -39,6 +39,14 @@ src/
 - Mode EO → cover & penutup jadi "acara klien [Nama EO]".
 
 Tes di `src/lib/calc.test.ts` mengunci angka deck yang sudah dikirim (My Pro, Mall Ciputra Cibubur, contoh 5 hari).
+
+## Adjust harga
+
+Edit `src/config/pricing.ts`: `TIERS[].price` untuk harga dasar, `TIERS[].extra` untuk tarif tamu tambahan, `QUOTA` untuk tamu termasuk, dan `NEXT_DAY_RATE` untuk persentase hari berikutnya. Kartu paket, estimasi, ringkasan, serta PDF mengambil nilai dari konfigurasi yang sama. Tes contoh harga perlu disesuaikan saat tarif resmi berubah.
+
+Jumlah tamu boleh kosong jika belum diketahui. Tamu dan hari harus bilangan bulat positif; biaya flat manual harus rupiah bulat minimal nol. Desimal, notasi eksponen, dan angka yang terlalu besar ditolak. Input tidak valid menghalangi penyalinan ringkasan dan export. Pilih minimal satu slide untuk membuat PDF.
+
+Tes juga mencakup pemulihan localStorage yang rusak/salah tipe dan penolakan export kosong. Dependency jsPDF diperbarui ke 4.2.1; setelah instalasi dependency, jalankan `npm test` dan `npm run build`, lalu periksa export di browser.
 
 ## Catatan
 

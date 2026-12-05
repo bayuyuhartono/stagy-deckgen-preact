@@ -1,4 +1,4 @@
-import { CITIES } from '../config/pricing';
+import { CITIES, NEXT_DAY_RATE } from '../config/pricing';
 import { rp } from '../lib/format';
 import type { Calc, FormState } from '../lib/types';
 
@@ -6,18 +6,18 @@ import type { Calc, FormState } from '../lib/types';
 export function Summary({ st, c }: { st: FormState; c: Calc }) {
   const bits: string[] = [];
   if (c.known) bits.push(c.extraN ? `${c.extraN} tamu tambahan` : 'tanpa tamu tambahan');
-  if (c.days > 1) bits.push(`${c.days} hari (+25%/hari)`);
+  if (c.days > 1) bits.push(`${c.days} hari (+${NEXT_DAY_RATE * 100}%/hari)`);
   if (c.travel) bits.push(`perjalanan ${rp(c.travel)}`);
 
   return (
     <div class="sum" aria-live="polite">
-      {c.known
+      {c.errors.length > 0 ? <div><span>Perbaiki input acara untuk melihat estimasi.</span></div> : c.known
         ? c.rows.map(r => (
           <div key={r.key} class={r.key === st.pick ? 'pk' : undefined}><span>{r.name}</span><b>{rp(r.total)}</b></div>
         ))
         : <div><span>Jumlah tamu belum diisi</span><b>—</b></div>}
       <small>
-        {c.known ? bits.join(' · ') + '. ' : 'Slide Estimasi disembunyikan, pakai Panduan paket. '}
+        {c.errors.length > 0 ? '' : c.known ? bits.join(' · ') + '. ' : 'Slide Estimasi disembunyikan, pakai Panduan paket. '}
         Belum PPN &amp; add-on.
       </small>
     </div>
@@ -25,7 +25,7 @@ export function Summary({ st, c }: { st: FormState; c: Calc }) {
 }
 
 export function Warnings({ st, c }: { st: FormState; c: Calc }) {
-  const w: string[] = [];
+  const w: string[] = [...c.errors];
   const city = CITIES.find(x => x.key === st.kota);
   if (city?.warn) w.push(city.warn);
   if (st.kota === 'lain' && !c.out) w.push('Isi nama kota dan biaya flat 1 hari supaya kolom perjalanan muncul.');

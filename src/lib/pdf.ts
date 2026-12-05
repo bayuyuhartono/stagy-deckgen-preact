@@ -28,6 +28,7 @@ export async function buildPdf(
   sections: HTMLElement[],
   onProgress: (done: number, total: number) => void,
 ): Promise<Blob> {
+  if (sections.length === 0) throw new Error('Pilih minimal satu slide sebelum Download PDF.');
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
   await document.fonts.ready;
 

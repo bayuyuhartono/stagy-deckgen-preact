@@ -32,7 +32,7 @@ export function ClientFields({ st, set }: Props) {
       <h2>Acara</h2>
       <div class="row">
         <div class="f"><label for="tamu">Jumlah tamu</label><input type="number" min={1} step={1} inputMode="numeric" placeholder="belum tahu" {...text('tamu')} /></div>
-        <div class="f"><label for="hari">Lama acara (hari)</label><input type="number" min={1} step={1} inputMode="numeric" {...text('hari')} /></div>
+        <div class="f"><label for="hari">Lama acara (hari)</label><input type="number" min={1} step={1} required inputMode="numeric" {...text('hari')} /></div>
       </div>
       <div class="f">
         <label for="kota">Lokasi acara</label>
@@ -43,7 +43,7 @@ export function ClientFields({ st, set }: Props) {
       {st.kota === 'lain' && (
         <div class="row">
           <div class="f"><label for="kotaNama">Nama kota</label><input type="text" placeholder="mis. Malang" {...text('kotaNama')} /></div>
-          <div class="f"><label for="kotaFlat">Flat 1 hari (Rp)</label><input type="number" min={0} step={50000} inputMode="numeric" placeholder="mis. 2500000" {...text('kotaFlat')} /></div>
+          <div class="f"><label for="kotaFlat">Flat 1 hari (Rp)</label><input type="number" min={0} step={1} inputMode="numeric" placeholder="mis. 2500000" {...text('kotaFlat')} /></div>
         </div>
       )}
     </>

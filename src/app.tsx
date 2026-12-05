@@ -20,6 +20,7 @@ export function App() {
   const [rendering, setRendering] = useState(false);
   const [warnedEmpty, setWarnedEmpty] = useState(false);
   const renderRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const c = useMemo(() => calc(st), [st]);
   const order = useMemo(() => activeSlides(st, c), [st, c]);
@@ -34,6 +35,8 @@ export function App() {
   const reset = () => { setSt(DEFAULT_STATE()); setStatus('Form dikosongkan.'); };
 
   const copy = async () => {
+    if (!formRef.current?.reportValidity()) return;
+    if (c.errors.length) { setStatus(c.errors.join(' ')); return; }
     try {
       await navigator.clipboard.writeText(summaryText(st, c));
       setStatus('Ringkasan tersalin, tinggal tempel di WhatsApp.');
@@ -43,6 +46,10 @@ export function App() {
   };
 
   const download = async () => {
+    if (busy) return;
+    if (!formRef.current?.reportValidity()) return;
+    if (c.errors.length) { setStatus(c.errors.join(' ')); return; }
+    if (!order.length) { setStatus('Pilih minimal satu slide sebelum Download PDF.'); return; }
     if (!st.klien.trim() && !warnedEmpty) {
       setWarnedEmpty(true);
       setStatus('Nama klien masih kosong. Klik Download PDF sekali lagi kalau memang mau lanjut.');
@@ -75,7 +82,7 @@ export function App() {
       </header>
 
       <div class="wrap">
-        <form class="panel" autocomplete="off" onSubmit={e => e.preventDefault()}>
+        <form ref={formRef} class="panel" autocomplete="off" onSubmit={e => e.preventDefault()}>
           <ClientFields st={st} set={set} />
           <Warnings st={st} c={c} />
           <PickField st={st} set={set} />
@@ -85,7 +92,8 @@ export function App() {
           <SlideList st={st} c={c} toggle={toggle} />
 
           <div class="acts">
-            <button type="button" class="go" onClick={download} disabled={busy}>Download PDF</button>
+            <button type="button" class="go" onClick={download} disabled={busy || !order.length}>Download PDF</button>
+            {!order.length && <p role="status">Pilih minimal satu slide untuk membuat PDF.</p>}
             <div class="bar">
               <button type="button" onClick={copy}>Salin ringkasan</button>
               <button type="button" onClick={reset}>Reset</button>

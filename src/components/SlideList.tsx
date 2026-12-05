@@ -14,7 +14,7 @@ export function SlideList({ st, c, toggle }: Props) {
             <input type="checkbox" checked={on} disabled={forced} onChange={e => toggle(s.id, e.currentTarget.checked)} />
             <span class="n">{i + 1}</span>
             {s.name}
-            {forced && <small class="muted"> (isi jumlah tamu)</small>}
+            {forced && <small class="muted"> ({c.errors.length ? 'perbaiki input acara' : 'isi jumlah tamu'})</small>}
           </label>
         );
       })}

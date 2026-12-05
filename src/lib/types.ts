@@ -1,10 +1,11 @@
 import type { CityKey, Tier, TierKey } from '../config/pricing';
 
-export type SlideId =
-  | 'cover' | 'tantangan' | 'solusi' | 'alur' | 'alurlengkap'
-  | 'sebelum' | 'venue' | 'longrange' | 'momen' | 'laporan'
-  | 'usulan' | 'paket' | 'estimasi' | 'addon' | 'timeline'
-  | 'ketentuan' | 'penutup';
+export const SLIDE_IDS = [
+  'cover', 'tantangan', 'solusi', 'alur', 'alurlengkap',
+  'sebelum', 'venue', 'longrange', 'momen', 'laporan',
+  'usulan', 'paket', 'estimasi', 'addon', 'timeline', 'ketentuan', 'penutup',
+] as const;
+export type SlideId = typeof SLIDE_IDS[number];
 
 /** Isi form. Angka disimpan sebagai string supaya input bisa dikosongkan. */
 export interface FormState {
@@ -33,6 +34,7 @@ export interface TierRow extends Tier {
 }
 
 export interface Calc {
+  errors: string[];
   known: boolean;
   tamu: number | null;
   days: number;

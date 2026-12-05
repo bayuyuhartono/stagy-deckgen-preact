@@ -1,17 +1,18 @@
 import { CITIES, NEXT_DAY_RATE, QUOTA, TIERS, TRAVEL_PER_DAY } from '../config/pricing';
 import type { Calc, FormState } from './types';
-
-const toInt = (s: string): number | null => {
-  const n = parseInt(s, 10);
-  return Number.isFinite(n) ? n : null;
-};
+import { wholeNumber } from './numbers';
 
 /** Semua hitungan estimasi dari isi form. Pure function, dites di calc.test.ts. */
 export function calc(st: FormState): Calc {
-  const tamuRaw = toInt(st.tamu);
-  const known = tamuRaw !== null && tamuRaw > 0;
-  const tamu = known ? tamuRaw : null;
-  const days = Math.max(1, toInt(st.hari) ?? 1);
+  const errors: string[] = [];
+  const tamuRaw = wholeNumber(st.tamu);
+  if (st.tamu.trim() && (tamuRaw === null || tamuRaw < 1)) {
+    errors.push('Jumlah tamu harus bilangan bulat minimal 1, atau kosongkan jika belum diketahui.');
+  }
+  const tamu = tamuRaw !== null && tamuRaw > 0 ? tamuRaw : null;
+  const daysRaw = wholeNumber(st.hari);
+  if (daysRaw === null || daysRaw < 1) errors.push('Lama acara harus bilangan bulat minimal 1 hari.');
+  const days = daysRaw !== null && daysRaw > 0 ? daysRaw : 1;
   const extraN = tamu !== null ? Math.max(0, tamu - QUOTA) : 0;
 
   const c = CITIES.find(x => x.key === st.kota) ?? CITIES[0];
@@ -19,8 +20,9 @@ export function calc(st: FormState): Calc {
   let flat = c.flat;
   if (st.kota === 'lain') {
     city = st.kotaNama.trim();
-    const f = toInt(st.kotaFlat);
-    flat = f && f > 0 ? f : null;
+    const f = wholeNumber(st.kotaFlat);
+    if (st.kotaFlat.trim() && f === null) errors.push('Biaya flat harus berupa rupiah bulat minimal 0.');
+    flat = f !== null && f > 0 ? f : null;
   }
   const travel = flat ? flat + TRAVEL_PER_DAY * (days - 1) : 0;
 
@@ -30,5 +32,8 @@ export function calc(st: FormState): Calc {
     return { ...t, ex, dayAdd, travel, total: t.price + ex + dayAdd + travel };
   });
 
-  return { known, tamu, days, extraN, city, flat, travel, out: travel > 0, rows };
+  if (rows.some(r => !Number.isFinite(r.total) || r.total > Number.MAX_SAFE_INTEGER)) {
+    errors.push('Angka terlalu besar untuk menghitung estimasi dengan aman. Kurangi jumlah tamu, hari, atau biaya flat.');
+  }
+  return { errors, known: tamu !== null && errors.length === 0, tamu, days, extraN, city, flat, travel, out: travel > 0, rows };
 }
