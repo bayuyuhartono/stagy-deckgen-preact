@@ -53,3 +53,4 @@ Tes juga mencakup pemulihan localStorage yang rusak/salah tipe dan penolakan exp
 - Slide disalin dari base deck (artifact "Stagy — Proposal Registrasi & Check-in Event", 5 Des 2026). Kalau base deck berubah, ubah komponen di `src/slides/` juga.
 - PDF berupa gambar per slide (html2canvas), teks tidak bisa diblok.
 - Screenshot dipakai sebagai `background-image` karena html2canvas belum mendukung `object-fit`.
+# stagy-deckgen-preact
