@@ -1,0 +1,22 @@
+/* Font judul deck + penyesuaian render: ukuran tetap, tanpa animasi, aman untuk html2canvas. */
+@font-face { font-family: 'Horizon'; src: url('../assets/horizon.woff2') format('woff2'); font-display: block; }
+
+.deck * { box-sizing: border-box; }
+.deck section { width: 1920px; height: 1080px; position: relative; overflow: hidden; }
+.deck .card, .deck .plan, .deck .tl-item, .deck .term, .deck .ff1-col { animation: none !important; }
+.deck .shot { width: 952px; height: 620px; flex: none; background: var(--ink) center / contain no-repeat; border-radius: 20px; }
+.deck .cover-logo { display: block; }
+
+/* Ketentuan: 2 kolom terpisah (CSS columns tidak andal di html2canvas). */
+.deck .rules2 { display: flex; gap: 80px; margin-top: 48px; }
+.deck .rules2 .rules { flex: 1; columns: auto; margin: 0; }
+.deck .rules2.compact { margin-top: 36px; }
+.deck .rules2.compact .rules { font-size: 25px; }
+.deck .rules2.compact li { padding: 7px 0; }
+
+/* Estimasi: 6 kolom (tamu tambahan + multi-hari + perjalanan). */
+.deck .est.tight { font-size: 25px; }
+.deck .est.tight th { font-size: 20px; letter-spacing: .08em; }
+.deck .est.tight td { padding: 24px 18px 24px 0; }
+.deck .est td, .deck .est th { white-space: nowrap; }
+.deck .est td:first-child { white-space: normal; }
